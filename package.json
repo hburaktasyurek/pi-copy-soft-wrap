@@ -1,0 +1,38 @@
+{
+  "name": "pi-copy-soft-wrap",
+  "version": "0.1.0",
+  "description": "Fix soft-wrapped line breaks when copying fullscreen selections in Pi",
+  "type": "module",
+  "license": "MIT",
+  "author": "Hasan Burak Taşyürek",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hburaktasyurek/pi-copy-soft-wrap.git"
+  },
+  "homepage": "https://github.com/hburaktasyurek/pi-copy-soft-wrap#readme",
+  "bugs": "https://github.com/hburaktasyurek/pi-copy-soft-wrap/issues",
+  "keywords": [
+    "pi-package",
+    "pi-extension",
+    "clipboard",
+    "terminal",
+    "soft-wrap"
+  ],
+  "files": [
+    "extensions",
+    "LICENSE",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node --experimental-strip-types --test test/*.test.ts"
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-coding-agent": "*",
+    "@earendil-works/pi-tui": "*"
+  },
+  "pi": {
+    "extensions": [
+      "./extensions/index.ts"
+    ]
+  }
+}
