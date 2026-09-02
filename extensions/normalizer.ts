@@ -26,8 +26,11 @@ function wrappedJoiner(left: string, right: string): string {
 }
 
 /** Join likely visual wraps while preserving obvious paragraph, list, and code boundaries. */
-export function unwrapVisualLines(text: string): string {
+export function unwrapVisualLines(text: string, firstLineIncludesGutter = false): string {
 	const lines = text.split("\n");
+	for (let index = firstLineIncludesGutter ? 0 : 1; index < lines.length; index++) {
+		lines[index] = lines[index]?.replace(/^ /, "");
+	}
 	let result = lines[0] ?? "";
 
 	for (let index = 1; index < lines.length; index++) {
