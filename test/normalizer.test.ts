@@ -17,6 +17,37 @@ test("unwraps prose while preserving paragraphs, lists, and code", () => {
 	assert.equal(unwrapVisualLines("https://example.com/very/long/\npath"), "https://example.com/very/long/path");
 });
 
+test("preserves line breaks inside multi-line shell blocks", () => {
+	const loop = [
+		"for dir in ~/Dev/projects/*/; do",
+		'    if [ -d "$dir/.git" ]; then',
+		'        echo "Repo: $dir"',
+		'        git -C "$dir" status --short | head -5',
+		"    fi",
+		"done",
+	].join("\n");
+
+	// No joining may happen between any two lines of the block.
+	const out = unwrapVisualLines(loop);
+	assert.ok(!out.includes("fi done"));
+	assert.ok(!out.includes("head -5; fi") && !out.includes('" ;'));
+	assert.equal(out.split("\n").length, 6);
+
+	// Selections without the transcript gutter strip one leading space from
+	// every line but the first, which must not merge 4-space indented code.
+	const stripped = loop.split("\n").map((l, i) => (i === 0 ? l : l.replace(/^ /, ""))).join("\n");
+	const outStripped = unwrapVisualLines(stripped);
+	assert.equal(outStripped.split("\n").length, 6);
+	assert.ok(!outStripped.includes('echo "Repo: $dir" git'));
+});
+
+test("still joins soft-wrapped prose that looks like shell fragments", () => {
+	assert.equal(
+		unwrapVisualLines("The script finished with exit code\nnext it started the deploy step."),
+		"The script finished with exit code next it started the deploy step.",
+	);
+});
+
 test("patches and restores fullscreen selection normalization", () => {
 	let selectedText = "wrapped prose\ncontinues here";
 	const prototype: SelectionPrototype = {

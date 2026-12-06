@@ -1,6 +1,13 @@
 const STRUCTURAL_LINE = /^\s*(?:#{1,6}\s|[-*+]\s|\d+[.)]\s|>\s|```|~~~|\|)/;
-const INDENTED_CODE = /^\s{4,}\S/;
-const CODE_LINE = /^\s*(?:import|export|const|let|var|function|class|interface|type|if|else|for|while|switch|case|return|throw|try|catch)\b|[{};]\s*$/;
+// unwrapVisualLines strips one transcript-padding space from each line
+// before these checks run, so a 4-space code indent would drop below a
+// \s{4,} bar; accept 3+ spaces to survive that strip.
+const INDENTED_CODE = /^\s{3,}\S/;
+// Shell control words on their own line (fi, done, then, do, esac, …) count
+// as code lines too, so copying a multi-line shell block never joins e.g.
+// "fi" and "done" into one broken line.
+const CODE_LINE =
+	/^\s*(?:(?:import|export|const|let|var|function|class|interface|type|if|else|for|while|switch|case|return|throw|try|catch)\b|(?:do|done|then|elif|else|fi|esac|until)\s*$)|[{};]\s*$/;
 
 function preserveBreak(left: string, right: string): boolean {
 	if (!left.trim() || !right.trim()) return true;
